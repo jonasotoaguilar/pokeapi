@@ -38,6 +38,8 @@ declare global {
       toHaveBeenCalledWith(...args: any[]): T;
       toHaveProperty(path: string | string[], value?: any): T;
       toBeInstanceOf(expected: any): T;
+      toBeCloseTo(value: number, precision?: number): T;
+      toBeNaN(): T;
       resolves: JestAssertion<T>;
       rejects: JestAssertion<T>;
       not: JestAssertion<T>;
@@ -57,8 +59,12 @@ declare global {
     fn: (implementation?: () => any) => any;
     spyOn: (object: any, method: string) => any;
     mock: (path: string, factory?: () => any) => void;
+    doMock: (path: string, factory?: () => any) => void;
     clearAllMocks: () => void;
     resetAllMocks: () => void;
     restoreAllMocks: () => void;
+    useFakeTimers: () => void;
+    useRealTimers: () => void;
+    advanceTimersByTime: (ms: number) => void;
   };
 }

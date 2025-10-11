@@ -6,7 +6,7 @@
 import React, { useId } from 'react';
 import { usePokemonFilters } from '@/contexts';
 import { usePokemonList, usePokemonTypes } from '@/hooks';
-import type { Pokemon, PokemonBasic } from '@/types';
+import type { PokemonBasic } from '@/types';
 import { PokemonCard } from './PokemonCard';
 
 interface PokemonListProps {

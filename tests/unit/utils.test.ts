@@ -62,7 +62,7 @@ describe('Pokemon Utilities', () => {
     it('should handle Pokemon with single type', () => {
       const pokemonWithSingleType = {
         ...mockPokemonResponse,
-        types: [{ type: { name: 'fire' }, slot: 1 }],
+        types: [{ type: { name: 'fire', url: 'https://pokeapi.co/api/v2/type/10/' }, slot: 1 }],
       };
       const types = getPokemonTypes(pokemonWithSingleType);
       expect(types).toEqual(['fire']);

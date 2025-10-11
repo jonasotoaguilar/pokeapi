@@ -6,12 +6,11 @@
 import type React from 'react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useFavorites, useRecentlyViewed } from '@/contexts';
+import { useRecentlyViewed } from '@/contexts';
 import { useDebounce, usePokemonSearch } from '@/hooks';
 
 export function Header() {
   const location = useLocation();
-  const { favoriteCount } = useFavorites();
   const { getRecentlyViewed } = useRecentlyViewed();
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -69,16 +68,11 @@ export function Header() {
             </Link>
             <Link
               to="/favorites"
-              className={`text-gray-600 hover:text-gray-900 transition-colors relative ${
+              className={`text-gray-600 hover:text-gray-900 transition-colors ${
                 isActiveRoute('/favorites') ? 'text-gray-900 font-semibold' : ''
               }`}
             >
               Favorites
-              {favoriteCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {favoriteCount}
-                </span>
-              )}
             </Link>
           </nav>
 
@@ -198,17 +192,12 @@ export function Header() {
               </Link>
               <Link
                 to="/favorites"
-                className={`text-gray-600 hover:text-gray-900 transition-colors relative ${
+                className={`text-gray-600 hover:text-gray-900 transition-colors ${
                   isActiveRoute('/favorites') ? 'text-gray-900 font-semibold' : ''
                 }`}
                 onClick={() => setShowMobileMenu(false)}
               >
                 Favorites
-                {favoriteCount > 0 && (
-                  <span className="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1">
-                    {favoriteCount}
-                  </span>
-                )}
               </Link>
 
               {/* Mobile Search */}

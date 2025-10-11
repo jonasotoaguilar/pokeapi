@@ -33,6 +33,6 @@
       "@/contexts/*": ["./src/contexts/*"]
     }
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "vitest.d.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
