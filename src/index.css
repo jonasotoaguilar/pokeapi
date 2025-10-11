@@ -1,0 +1,336 @@
+/**
+ * Global styles and Tailwind CSS imports
+ * Includes custom utility classes and animations
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom base styles */
+@layer base {
+  html {
+    font-family:
+      "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+
+  /* Loading states */
+  .skeleton {
+    @apply animate-pulse bg-gray-200 rounded;
+  }
+
+  /* Focus styles */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+  }
+
+  /* Pokemon type colors (custom properties) */
+  :root {
+    --type-normal: #a8a878;
+    --type-fire: #f08030;
+    --type-water: #6890f0;
+    --type-electric: #f8d030;
+    --type-grass: #78c850;
+    --type-ice: #98d8d8;
+    --type-fighting: #c03028;
+    --type-poison: #a040a0;
+    --type-ground: #e0c068;
+    --type-flying: #a890f0;
+    --type-psychic: #f85888;
+    --type-bug: #a8b820;
+    --type-rock: #b8a038;
+    --type-ghost: #705898;
+    --type-dragon: #7038f8;
+    --type-dark: #705848;
+    --type-steel: #b8b8d0;
+    --type-fairy: #ee99ac;
+  }
+}
+
+/* Custom component styles */
+@layer components {
+  /* Card styles */
+  .pokemon-card {
+    @apply bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-200;
+  }
+
+  .pokemon-card:hover {
+    @apply transform scale-105;
+  }
+
+  /* Button styles */
+  .btn {
+    @apply px-4 py-2 rounded-lg font-medium transition-colors duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-blue-500 text-white hover:bg-blue-600;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-200 text-gray-800 hover:bg-gray-300;
+  }
+
+  .btn-danger {
+    @apply bg-red-500 text-white hover:bg-red-600;
+  }
+
+  /* Type badge styles */
+  .type-badge {
+    @apply inline-block px-3 py-1 rounded-full text-xs font-semibold text-white capitalize;
+  }
+
+  /* Stats bar styles */
+  .stat-bar {
+    @apply w-full bg-gray-200 rounded-full h-3;
+  }
+
+  .stat-fill {
+    @apply h-3 rounded-full transition-all duration-500 ease-out;
+  }
+
+  /* Navigation styles */
+  .nav-link {
+    @apply text-gray-600 hover:text-gray-900 transition-colors duration-200;
+  }
+
+  .nav-link.active {
+    @apply text-gray-900 font-semibold;
+  }
+
+  /* Form styles */
+  .form-input {
+    @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+  }
+
+  .form-label {
+    @apply block text-sm font-medium text-gray-700 mb-2;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    @apply animate-spin rounded-full border-2 border-gray-300 border-t-blue-500;
+  }
+
+  /* Container styles */
+  .container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Grid styles */
+  .pokemon-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6;
+  }
+}
+
+/* Custom utility classes */
+@layer utilities {
+  /* Text utilities */
+  .text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Animation utilities */
+  .bounce-slow {
+    animation: bounce 2s infinite;
+  }
+
+  .pulse-slow {
+    animation: pulse 3s infinite;
+  }
+
+  /* Gradient utilities */
+  .gradient-pokemon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+
+  .gradient-fire {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  }
+
+  .gradient-water {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  }
+
+  .gradient-grass {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  }
+
+  /* Pokemon type backgrounds */
+  .bg-type-normal {
+    background-color: var(--type-normal);
+  }
+  .bg-type-fire {
+    background-color: var(--type-fire);
+  }
+  .bg-type-water {
+    background-color: var(--type-water);
+  }
+  .bg-type-electric {
+    background-color: var(--type-electric);
+  }
+  .bg-type-grass {
+    background-color: var(--type-grass);
+  }
+  .bg-type-ice {
+    background-color: var(--type-ice);
+  }
+  .bg-type-fighting {
+    background-color: var(--type-fighting);
+  }
+  .bg-type-poison {
+    background-color: var(--type-poison);
+  }
+  .bg-type-ground {
+    background-color: var(--type-ground);
+  }
+  .bg-type-flying {
+    background-color: var(--type-flying);
+  }
+  .bg-type-psychic {
+    background-color: var(--type-psychic);
+  }
+  .bg-type-bug {
+    background-color: var(--type-bug);
+  }
+  .bg-type-rock {
+    background-color: var(--type-rock);
+  }
+  .bg-type-ghost {
+    background-color: var(--type-ghost);
+  }
+  .bg-type-dragon {
+    background-color: var(--type-dragon);
+  }
+  .bg-type-dark {
+    background-color: var(--type-dark);
+  }
+  .bg-type-steel {
+    background-color: var(--type-steel);
+  }
+  .bg-type-fairy {
+    background-color: var(--type-fairy);
+  }
+
+  /* Hover effects */
+  .hover-lift {
+    @apply transition-transform duration-200 hover:transform hover:-translate-y-1;
+  }
+
+  .hover-scale {
+    @apply transition-transform duration-200 hover:transform hover:scale-105;
+  }
+
+  /* Responsive utilities */
+  .responsive-container {
+    @apply container mx-auto px-4;
+  }
+
+  /* Card utilities */
+  .card-shadow {
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  .card-shadow-lg {
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+}
+
+/* Keyframe animations */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Apply animations */
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.5s ease-out;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break {
+    page-break-after: always;
+  }
+}
+
+/* Dark mode support (optional) */
+@media (prefers-color-scheme: dark) {
+  .dark-mode-auto {
+    @apply bg-gray-900 text-gray-100;
+  }
+
+  .dark-mode-auto .form-input {
+    @apply bg-gray-800 border-gray-700 text-gray-100;
+  }
+
+  .dark-mode-auto .pokemon-card {
+    @apply bg-gray-800;
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .btn {
+    @apply border-2 border-current;
+  }
+
+  .form-input {
+    @apply border-2 border-gray-900;
+  }
+}
