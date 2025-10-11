@@ -1,0 +1,878 @@
+openapi: 3.0.0
+info:
+  title: Pokédex API Documentation
+  version: 1.0.0
+  description: |
+    Comprehensive API documentation for the Pokédex React application.
+
+    This document covers the integration with PokéAPI, internal React Query hooks,
+    state management, and component interfaces.
+
+    ## Overview
+    - **Base URL**: https://pokeapi.co/api/v2
+    - **Authentication**: None required
+    - **Rate Limiting**: No official limits, but be considerate
+    - **Caching**: Implemented with React Query and localStorage
+  contact:
+    name: Pokédex Development Team
+    email: dev@pokedex.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://pokeapi.co/api/v2
+    description: PokéAPI Production Server
+  - url: http://localhost:5173
+    description: Local Development Server
+
+tags:
+  - name: Pokemon
+    description: Pokemon data management
+  - name: Types
+    description: Pokemon type information
+  - name: Abilities
+    description: Pokemon abilities
+  - name: Evolution
+    description: Evolution chains
+  - name: Search
+    description: Search and filtering
+
+paths:
+  /pokemon:
+    get:
+      tags:
+        - Pokemon
+      summary: Get Pokemon List
+      description: |
+        Retrieves a paginated list of Pokemon.
+        Supports pagination with offset and limit parameters.
+      operationId: getPokemonList
+      parameters:
+        - name: offset
+          in: query
+          description: Number of Pokemon to skip
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: limit
+          in: query
+          description: Number of Pokemon to return
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 1000
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokemonListResponse'
+              examples:
+                basic:
+                  summary: Basic Pokemon list
+                  value:
+                    count: 1279
+                    next: "https://pokeapi.co/api/v2/pokemon?offset=20&limit=20"
+                    previous: null
+                    results:
+                      - name: "bulbasaur"
+                        url: "https://pokeapi.co/api/v2/pokemon/1/"
+                      - name: "ivysaur"
+                        url: "https://pokeapi.co/api/v2/pokemon/2/"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /pokemon/{idOrName}:
+    get:
+      tags:
+        - Pokemon
+      summary: Get Pokemon Details
+      description: |
+        Retrieves detailed information about a specific Pokemon by ID or name.
+        Includes stats, abilities, types, sprites, and other comprehensive data.
+      operationId: getPokemonDetails
+      parameters:
+        - name: idOrName
+          in: path
+          description: Pokemon ID or name
+          required: true
+          schema:
+            type: string
+            examples:
+              numeric:
+                summary: Pokemon by ID
+                value: "25"
+              name:
+                summary: Pokemon by name
+                value: "pikachu"
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokemonDetails'
+              examples:
+                pikachu:
+                  summary: Pikachu details
+                  value:
+                    id: 25
+                    name: "pikachu"
+                    base_experience: 112
+                    height: 4
+                    weight: 60
+                    order: 35
+                    is_default: true
+                    types:
+                      - slot: 1
+                        type:
+                          name: "electric"
+                          url: "https://pokeapi.co/api/v2/type/13/"
+                    abilities:
+                      - ability:
+                          name: "static"
+                          url: "https://pokeapi.co/api/v2/ability/9/"
+                        is_hidden: false
+                        slot: 1
+                    stats:
+                      - base_stat: 35
+                        effort: 0
+                        stat:
+                          name: "hp"
+                          url: "https://pokeapi.co/api/v2/stat/1/"
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /pokemon-species/{idOrName}:
+    get:
+      tags:
+        - Pokemon
+      summary: Get Pokemon Species
+      description: |
+        Retrieves species information including evolution chain,
+        flavor text, habitat, and breeding information.
+      operationId: getPokemonSpecies
+      parameters:
+        - name: idOrName
+          in: path
+          description: Pokemon ID or name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokemonSpecies'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /evolution-chain/{id}:
+    get:
+      tags:
+        - Evolution
+      summary: Get Evolution Chain
+      description: |
+        Retrieves the complete evolution chain for a Pokemon species.
+        Shows all evolution stages and requirements.
+      operationId: getEvolutionChain
+      parameters:
+        - name: id
+          in: path
+          description: Evolution chain ID
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvolutionChain'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /type/{name}:
+    get:
+      tags:
+        - Types
+      summary: Get Pokemon by Type
+      description: |
+        Retrieves all Pokemon that belong to a specific type.
+        Useful for filtering and type-based queries.
+      operationId: getPokemonByType
+      parameters:
+        - name: name
+          in: path
+          description: Type name
+          required: true
+          schema:
+            type: string
+            enum: [normal, fire, water, electric, grass, ice, fighting, poison, ground, flying, psychic, bug, rock, ghost, dragon, dark, steel, fairy]
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Type'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /type:
+    get:
+      tags:
+        - Types
+      summary: Get All Types
+      description: |
+        Retrieves all available Pokemon types.
+        Used for building filter dropdowns and type-based features.
+      operationId: getAllTypes
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TypeList'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    Pokemon:
+      type: object
+      description: Basic Pokemon information
+      properties:
+        id:
+          type: integer
+          description: Unique identifier
+          example: 25
+        name:
+          type: string
+          description: Pokemon name (lowercase)
+          example: "pikachu"
+        base_experience:
+          type: integer
+          description: Base experience yield
+          example: 112
+        height:
+          type: integer
+          description: Height in decimeters
+          example: 4
+        weight:
+          type: integer
+          description: Weight in hectograms
+          example: 60
+        order:
+          type: integer
+          description: Order for sorting
+          example: 35
+        is_default:
+          type: boolean
+          description: Whether this is the default form
+          example: true
+        sprites:
+          $ref: '#/components/schemas/PokemonSprites'
+        abilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/PokemonAbility'
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/PokemonType'
+        stats:
+          type: array
+          items:
+            $ref: '#/components/schemas/PokemonStat'
+        species:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    PokemonDetails:
+      allOf:
+        - $ref: '#/components/schemas/Pokemon'
+        - type: object
+          properties:
+            location_area_encounters:
+              type: string
+              description: URL for location area encounters
+              example: "https://pokeapi.co/api/v2/pokemon/25/encounters"
+            forms:
+              type: array
+              items:
+                $ref: '#/components/schemas/PokemonForm'
+            game_indices:
+              type: array
+              items:
+                $ref: '#/components/schemas/GameIndex'
+            held_items:
+              type: array
+              items:
+                $ref: '#/components/schemas/HeldItem'
+            moves:
+              type: array
+              items:
+                $ref: '#/components/schemas/PokemonMove'
+            past_types:
+              type: array
+              items:
+                $ref: '#/components/schemas/PokemonType'
+
+    PokemonSprites:
+      type: object
+      description: Pokemon sprite URLs
+      properties:
+        front_default:
+          type: string
+          format: uri
+          description: Front default sprite
+          example: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png"
+        front_shiny:
+          type: string
+          format: uri
+          description: Front shiny sprite
+          example: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/25.png"
+        other:
+          type: object
+          properties:
+            'official-artwork':
+              type: object
+              properties:
+                front_default:
+                  type: string
+                  format: uri
+                  example: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+
+    PokemonAbility:
+      type: object
+      properties:
+        ability:
+          $ref: '#/components/schemas/NamedAPIResource'
+        is_hidden:
+          type: boolean
+          description: Whether this is a hidden ability
+          example: false
+        slot:
+          type: integer
+          description: Ability slot
+          example: 1
+
+    PokemonType:
+      type: object
+      properties:
+        slot:
+          type: integer
+          description: Type slot (1 for primary, 2 for secondary)
+          example: 1
+        type:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    PokemonStat:
+      type: object
+      properties:
+        base_stat:
+          type: integer
+          description: Base stat value
+          example: 35
+        effort:
+          type: integer
+          description: Effort value (EV) yield
+          example: 0
+        stat:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    NamedAPIResource:
+      type: object
+      description: Generic named API resource
+      properties:
+        name:
+          type: string
+          description: Resource name
+          example: "pikachu"
+        url:
+          type: string
+          format: uri
+          description: Resource URL
+          example: "https://pokeapi.co/api/v2/pokemon/25/"
+
+    PokemonListResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Total number of Pokemon
+          example: 1279
+        next:
+          type: string
+          format: uri
+          description: URL for next page (null if last page)
+          example: "https://pokeapi.co/api/v2/pokemon?offset=20&limit=20"
+        previous:
+          type: string
+          format: uri
+          description: URL for previous page (null if first page)
+          example: null
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+
+    PokemonSpecies:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 25
+        name:
+          type: string
+          example: "pikachu"
+        order:
+          type: integer
+          example: 35
+        gender_rate:
+          type: integer
+          description: Gender rate (-1 for genderless, 0-8 for female ratio)
+          example: 4
+        capture_rate:
+          type: integer
+          description: Base capture rate (0-255)
+          example: 190
+        base_happiness:
+          type: integer
+          description: Base happiness (0-255)
+          example: 70
+        is_baby:
+          type: boolean
+          example: false
+        hatch_counter:
+          type: integer
+          description: Number of egg cycles required to hatch
+          example: 10
+        has_gender_differences:
+          type: boolean
+          example: false
+        forms_switchable:
+          type: boolean
+          example: true
+        growth_rate:
+          $ref: '#/components/schemas/NamedAPIResource'
+        pokedex_numbers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PokedexNumber'
+        egg_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+        color:
+          $ref: '#/components/schemas/NamedAPIResource'
+        shape:
+          $ref: '#/components/schemas/NamedAPIResource'
+        evolves_from_species:
+          $ref: '#/components/schemas/NamedAPIResource'
+        evolution_chain:
+          $ref: '#/components/schemas/NamedAPIResource'
+        habitat:
+          $ref: '#/components/schemas/NamedAPIResource'
+        generation:
+          $ref: '#/components/schemas/NamedAPIResource'
+        flavor_text_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlavorTextEntry'
+        form_descriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Description'
+        genera:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genus'
+        varieties:
+          type: array
+          items:
+            $ref: '#/components/schemas/PokemonSpeciesVariety'
+
+    EvolutionChain:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        baby_trigger_item:
+          $ref: '#/components/schemas/NamedAPIResource'
+        chain:
+          $ref: '#/components/schemas/ChainLink'
+
+    ChainLink:
+      type: object
+      properties:
+        is_baby:
+          type: boolean
+          example: false
+        species:
+          $ref: '#/components/schemas/NamedAPIResource'
+        evolves_to:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChainLink'
+        evolution_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvolutionDetail'
+
+    EvolutionDetail:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/NamedAPIResource'
+        trigger:
+          $ref: '#/components/schemas/NamedAPIResource'
+        gender:
+          type: integer
+          description: Required gender (null for any)
+        held_item:
+          $ref: '#/components/schemas/NamedAPIResource'
+        known_move:
+          $ref: '#/components/schemas/NamedAPIResource'
+        known_move_type:
+          $ref: '#/components/schemas/NamedAPIResource'
+        location:
+          $ref: '#/components/schemas/NamedAPIResource'
+        min_level:
+          type: integer
+          example: 16
+        min_happiness:
+          type: integer
+          example: 220
+        min_beauty:
+          type: integer
+          example: 170
+        min_affection:
+          type: integer
+          example: 0
+        needs_overworld_rain:
+          type: boolean
+          example: false
+        party_species:
+          $ref: '#/components/schemas/NamedAPIResource'
+        party_type:
+          $ref: '#/components/schemas/NamedAPIResource'
+        relative_physical_stats:
+          type: integer
+          description: Required relative physical stats
+        time_of_day:
+          type: string
+          description: Required time of day
+          example: "day"
+        trade_species:
+          $ref: '#/components/schemas/NamedAPIResource'
+        turn_upside_down:
+          type: boolean
+          example: false
+
+    Type:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 13
+        name:
+          type: string
+          example: "electric"
+        damage_relations:
+          $ref: '#/components/schemas/TypeRelations'
+        game_indices:
+          type: array
+          items:
+            $ref: '#/components/schemas/GameIndex'
+        generation:
+          $ref: '#/components/schemas/NamedAPIResource'
+        move_damage_class:
+          $ref: '#/components/schemas/NamedAPIResource'
+        names:
+          type: array
+          items:
+            type: object
+        pokemon:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypePokemon'
+        moves:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+
+    TypeRelations:
+      type: object
+      properties:
+        no_damage_to:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+        half_damage_to:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+        double_damage_to:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+        no_damage_from:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+        half_damage_from:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+        double_damage_from:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+
+    TypeList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 20
+        next:
+          type: string
+          format: uri
+        previous:
+          type: string
+          format: uri
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NamedAPIResource'
+
+    TypePokemon:
+      type: object
+      properties:
+        slot:
+          type: integer
+          example: 1
+        pokemon:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    PokemonForm:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "pikachu"
+        url:
+          type: string
+          format: uri
+        form_name:
+          type: string
+          example: "pikachu"
+        form_names:
+          type: array
+          items:
+            type: object
+        is_default:
+          type: boolean
+          example: true
+        is_battle_only:
+          type: boolean
+          example: false
+        is_mega:
+          type: boolean
+          example: false
+        order:
+          type: integer
+          example: 20
+        pokemon:
+          $ref: '#/components/schemas/NamedAPIResource'
+        sprites:
+          type: object
+        version_group:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    GameIndex:
+      type: object
+      properties:
+        game_index:
+          type: integer
+          example: 94
+        version:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    HeldItem:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/NamedAPIResource'
+        version_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemVersionDetail'
+
+    ItemVersionDetail:
+      type: object
+      properties:
+        rarity:
+          type: integer
+          example: 5
+        version:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    PokemonMove:
+      type: object
+      properties:
+        move:
+          $ref: '#/components/schemas/NamedAPIResource'
+        version_group_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/MoveVersionDetail'
+
+    MoveVersionDetail:
+      type: object
+      properties:
+        level_learned_at:
+          type: integer
+          example: 1
+        move_learn_method:
+          $ref: '#/components/schemas/NamedAPIResource'
+        version_group:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    PokedexNumber:
+      type: object
+      properties:
+        entry_number:
+          type: integer
+          example: 25
+        pokedex:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    FlavorTextEntry:
+      type: object
+      properties:
+        flavor_text:
+          type: string
+          example: "When several of these POKéMON gather, their electricity could build up and cause lightning storms."
+        language:
+          $ref: '#/components/schemas/NamedAPIResource'
+        version:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    Description:
+      type: object
+      properties:
+        description:
+          type: string
+          example: "When several of these POKéMON gather, their electricity could build up and cause lightning storms."
+        language:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    Genus:
+      type: object
+      properties:
+        genus:
+          type: string
+          example: "Mouse"
+        language:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    PokemonSpeciesVariety:
+      type: object
+      properties:
+        is_default:
+          type: boolean
+          example: true
+        pokemon:
+          $ref: '#/components/schemas/NamedAPIResource'
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message
+          example: "Not Found"
+        code:
+          type: string
+          description: Error code
+          example: "404"
+        details:
+          type: object
+          description: Additional error details
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            invalid_parameters:
+              summary: Invalid parameters
+              value:
+                message: "Invalid parameters provided"
+                code: "400"
+                details:
+                  field: "limit"
+                  message: "Must be between 1 and 1000"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            pokemon_not_found:
+              summary: Pokemon not found
+              value:
+                message: "Not Found"
+                code: "404"
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            server_error:
+              summary: Server error
+              value:
+                message: "Internal Server Error"
+                code: "500"
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key (currently not required for PokéAPI)
+
+security:
+  - ApiKeyAuth: []
