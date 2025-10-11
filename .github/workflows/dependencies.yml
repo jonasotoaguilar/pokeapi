@@ -1,0 +1,83 @@
+name: 📦 Dependency Management
+
+on:
+  schedule:
+    # Run dependency check weekly on Mondays at 9 AM UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  dependency-update:
+    name: Check for Updates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 🔍 Check for outdated packages
+        run: npm outdated || true
+
+      - name: 📊 Generate dependency report
+        run: |
+          echo "## 📦 Dependency Report" >> $GITHUB_STEP_SUMMARY
+          echo "**Generated at:** $(date)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📋 Outdated Packages" >> $GITHUB_STEP_SUMMARY
+          npm outdated --json 2>/dev/null | jq -r 'to_entries[] | "- \(.key): \(.value.current) → \(.value.latest)"' >> $GITHUB_STEP_SUMMARY 2>/dev/null || echo "All packages are up to date!" >> $GITHUB_STEP_SUMMARY
+
+      - name: 🔐 Check for security updates
+        run: npm audit --audit-level=low
+
+      - name: 📤 Upload dependency report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-report
+          path: |
+            npm-outdated.txt
+            audit-report.json
+          retention-days: 30
+
+  security-patch:
+    name: Security Patch Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: 🔍 Run security audit
+        run: npm audit --audit-level=moderate
+
+      - name: 🚨 Create issue if vulnerabilities found
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '🚨 Security Vulnerabilities Detected',
+              body: 'Automated security scan found vulnerabilities that need to be addressed. Please review the security workflow results and update dependencies accordingly.',
+              labels: ['security', 'dependencies', 'urgent']
+            })
