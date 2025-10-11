@@ -291,7 +291,6 @@ describe('Performance Tests - React Query', () => {
     });
 
     it('should handle request retries efficiently', async () => {
-      const attemptCount = 0;
 
       const { result } = renderHook(
         () => usePokemon('unreliable-pokemon'),

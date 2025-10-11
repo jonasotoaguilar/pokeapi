@@ -10,7 +10,6 @@ import type {
   ExtendedPokemon,
   PaginatedResponse,
   PokemonBasic,
-  Pokemon,
   PokemonError,
   PokemonFilterState,
 } from '@/types';
@@ -36,19 +35,16 @@ export function usePokemonList(page: number = 0, limit: number = 20) {
     queryKey: [...pokemonKeys.list(filters), page],
     queryFn: async () => {
       let allPokemon: PokemonBasic[] = [];
-      let totalCount = 0;
 
       // If searching, get all results first
       if (filters.search) {
         const searchResults = await pokemonApi.searchPokemon(filters.search, 1000);
         allPokemon = searchResults;
-        totalCount = searchResults.length;
       } else {
         // Get all Pokemon to apply filtering properly
         // We need to fetch all Pokemon to properly filter and paginate
         const allDataResponse = await pokemonApi.getPokemonList({ page: 0, limit: 1000 });
         allPokemon = allDataResponse.data;
-        totalCount = allDataResponse.total;
       }
 
       // Apply type filtering if specified
@@ -97,18 +93,15 @@ export function useInfinitePokemonList(limit: number = 20) {
     queryKey: [...pokemonKeys.list(filters), 'infinite'],
     queryFn: async ({ pageParam = 0 }) => {
       let allPokemon: PokemonBasic[] = [];
-      let totalCount = 0;
 
       if (filters.search) {
         // For search, get all results at once
         const searchResults = await pokemonApi.searchPokemon(filters.search, 1000);
         allPokemon = searchResults;
-        totalCount = searchResults.length;
       } else {
         // Get all Pokemon to apply filtering properly
         const allDataResponse = await pokemonApi.getPokemonList({ page: 0, limit: 1000 });
         allPokemon = allDataResponse.data;
-        totalCount = allDataResponse.total;
       }
 
       // Apply filtering and sorting

@@ -13,3 +13,4 @@ export {
   usePokemonSearch,
   usePokemonTypes,
 } from './usePokemonList';
+export { useFavoritesList } from './useFavoritesList';

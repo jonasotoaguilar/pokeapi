@@ -10,7 +10,6 @@ import {
   type NamedAPIResource,
   type PaginatedResponse,
   type PaginationParams,
-  type Pokemon,
   type PokemonBasic,
   type PokemonDetails,
   type PokemonError,

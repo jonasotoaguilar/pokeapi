@@ -2,12 +2,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { http } from 'msw';
 import type React from 'react';
-import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
+// Las funciones de vitest están disponibles globalmente según la configuración
 import { PokemonDetail } from '../../src/components/PokemonDetail';
 import { PokemonList } from '../../src/components/PokemonList';
 import { PokemonProvider } from '../../src/contexts/PokemonContext';
 import { MemoryRouter } from 'react-router-dom';
-import { mockPokemonListResponse, mockPokemonResponse } from '../fixtures/pokemonData';
+import { mockPokemonResponse } from '../fixtures/pokemonData';
 import { server } from '../mocks/server';
 import '@testing-library/jest-dom';
 

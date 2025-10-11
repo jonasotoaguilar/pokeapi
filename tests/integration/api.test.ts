@@ -1,6 +1,6 @@
 /// <reference types="vitest" />
 
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+// Las funciones de vitest están disponibles globalmente según la configuración
 import { http } from 'msw';
 import { pokemonApi } from '../../src/services';
 import { mockPokemonListResponse, mockPokemonResponse } from '../fixtures/pokemonData';

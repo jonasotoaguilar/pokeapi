@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type React from 'react';
-import { vi } from 'vitest';
+// vi está disponible globalmente según la configuración de vitest
 import { PokemonCard } from '@/components/PokemonCard';
 import { mockPokemonResponse } from '../../fixtures/pokemonData';
 
@@ -144,7 +144,8 @@ describe('PokemonCard', () => {
     
     // Check for filled heart icon
     const heartIcon = favoriteButton.querySelector('svg');
-    expect(heartIcon).toHaveClass('text-red-500', 'fill-current');
+    expect(heartIcon).toHaveClass('text-red-500');
+    expect(heartIcon).toHaveClass('fill-current');
   });
 
   it('should apply custom className', () => {
